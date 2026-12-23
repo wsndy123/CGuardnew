@@ -10,14 +10,6 @@
 
 // Embedded Python/NumPy is used only for the one-time offline H=A*D
 // multiplication.  The online query, answer, and recovery paths are pure C++.
-#ifndef ZIPPIR257_PYTHON_HOME
-#define ZIPPIR257_PYTHON_HOME "C:\\Users\\DELL\\AppData\\Local\\Programs\\Python\\Python313"
-#endif
-
-#ifndef ZIPPIR257_PYTHON_SITE_PACKAGES
-#define ZIPPIR257_PYTHON_SITE_PACKAGES "C:\\Users\\DELL\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages"
-#endif
-
 namespace zippir257 {
 
 constexpr std::uint32_t kPlaintextModulus = 257U;

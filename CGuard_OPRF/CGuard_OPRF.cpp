@@ -468,12 +468,7 @@ bool read_double(std::istream& in, double& value) {
 }
 
 std::filesystem::path root_directory() {
-#ifdef _WIN32
-    return std::filesystem::path(
-        "C:\\Users\\DELL\\Desktop\\code\\newdata\\CGuard_OPRF");
-#else
-    return std::filesystem::path("/tmp/CGuard_OPRF");
-#endif
+    return std::filesystem::path(".cguard-cache") / "CGuard_OPRF";
 }
 
 struct CasePaths {

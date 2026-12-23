@@ -3,7 +3,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <vector>
-#include <limits>
 
 namespace sortpir_zippir {
 
@@ -29,44 +28,10 @@ enum TimingIndex : std::size_t {
     TIME_COUNT
 };
 
-const char* communication_label(std::size_t index) noexcept;
-const char* timing_label(std::size_t index) noexcept;
-
 } // namespace sortpir_zippir
 
-// Simulates SortPIR instantiated with the row-query ZipPIR implementation.
-//
-// N         : number of key/value pairs
-// key_len   : key length in bytes
-// value_len : value length in bytes
-// comm      : communication statistics in KiB, indexed by CommunicationIndex
-// time      : timing statistics in ms, indexed by TimingIndex
-//
-// Returns true only when all of the following checks pass:
-// 1. the flags locate the correct sorted row;
-// 2. every byte returned by ZipPIR equals the corresponding database row;
-// 3. local keyword matching finds the requested key;
-// 4. the recovered value equals the original value.
-bool simulate_sortPIR_ZipPIR(
-    std::uint64_t N,
-    std::size_t key_len,
-    std::size_t value_len,
-    std::vector<double>& comm,
-    std::vector<double>& time,
-    std::uint64_t forced_row = UINT64_MAX,
-    bool cguard_measurement_mode = false);
-
-// CGuard-only value-only database mode. The standalone test driver calls
-// only this entry; the generic PIR benchmark entry is retained solely as an
-// internal compatibility helper and is never executed by CGuard_OPRF_test.cpp.
-// The PIR database stores exactly N records
-// of value_len bytes; no sorting key is stored in the matrix. The caller
-// supplies the already sorted values, the row selected from its external
-// 64-bit flag hint, and the query fingerprint used for local comparison.
-//
-// Only the first (leaked) invocation should be used for performance. The
-// function keeps the original ZipPIR optimization and immutable first-run
-// caches under C:\Users\DELL\Desktop\code\newdata\CGuard_OPRF.
+// The matrix stores the sorted fingerprints. The caller selects a row using
+// the separate sorting-tag index and supplies the fingerprint to look for.
 bool simulate_value_only_ZipPIR(
     std::uint64_t N,
     std::size_t value_len,
@@ -76,5 +41,3 @@ bool simulate_value_only_ZipPIR(
     std::vector<double>& comm,
     std::vector<double>& time,
     bool& reported_leaked);
-
-int sortPIR_ZipPIRmain();

@@ -21,15 +21,6 @@ constexpr std::size_t kSecondLWEDimension = kPackingRingDegree;
 constexpr std::size_t kPackingSourceModulusBits = 48U;
 constexpr std::size_t kPackingResponseModulusBits = 24U;
 
-#ifndef CGUARD_AMS_PYTHON_HOME
-#define CGUARD_AMS_PYTHON_HOME \
-    "C:\\Users\\DELL\\AppData\\Local\\Programs\\Python\\Python313"
-#endif
-#ifndef CGUARD_AMS_PYTHON_SITE_PACKAGES
-#define CGUARD_AMS_PYTHON_SITE_PACKAGES \
-    "C:\\Users\\DELL\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages"
-#endif
-
 enum CommunicationIndex : std::size_t {
     COMM_OFFLINE_SERVER_TO_CLIENT = 0,
     COMM_ONLINE_CLIENT_TO_SERVER,

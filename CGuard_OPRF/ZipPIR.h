@@ -13,16 +13,7 @@
 // H=A*DB computation. The multiplication is blocked so every partial integer
 // sum is exactly representable in IEEE-754 binary64. NumPy/BLAS may use
 // multiple threads; the latency-critical online answer path is pure C++/AVX2
-// and remains single-threaded. CMake overrides
-// these defaults with the Python installation discovered on this machine.
-#ifndef ZIPPIR_PYTHON_HOME
-#define ZIPPIR_PYTHON_HOME "C:\\Users\\DELL\\AppData\\Local\\Programs\\Python\\Python313"
-#endif
-
-#ifndef ZIPPIR_PYTHON_SITE_PACKAGES
-#define ZIPPIR_PYTHON_SITE_PACKAGES "C:\\Users\\DELL\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages"
-#endif
-
+// and remains single-threaded.
 namespace zippir {
 
 constexpr std::uint32_t kPlaintextModulus = 1U << 8;      // p=2^8
@@ -32,38 +23,6 @@ constexpr int kPaillierBits = 3072;
 constexpr double kGaussianSigma = 6.4;
 constexpr std::uint32_t kGaussianTail = 6;
 constexpr std::uint64_t kPublicMatrixSeed = 0x5A49505049525F52ULL;
-
-// Communication entries are KiB (1024 bytes).
-enum CommunicationIndex : std::size_t {
-    COMM_SETUP_C2S = 0,
-    COMM_QUERY_OFFSETS_C2S,
-    COMM_QUERY_LWE_C2S,
-    COMM_RESPONSE_PLAINTEXT_S2C,
-    COMM_HINT_CIPHERTEXT_S2C,
-    COMM_ONLINE_TOTAL,
-    COMM_TOTAL_WITH_SETUP,
-    COMM_COUNT
-};
-
-// Timing entries are milliseconds.
-enum TimingIndex : std::size_t {
-    TIME_DATABASE_IO_AND_LAYOUT = 0,
-    TIME_CLIENT_SETUP,
-    TIME_SERVER_GLOBAL_HINT_AXDB,
-    TIME_SERVER_COMPRESSED_HINT,
-    TIME_CLIENT_HINT_DECRYPT,
-    TIME_CLIENT_QUERY,
-    TIME_SERVER_QUERY_TIMES_DB,
-    TIME_SERVER_OFFSET_TO_RNS,
-    TIME_SERVER_HINT_RNS_DOT,
-    TIME_SERVER_RNS_RECONSTRUCT,
-    TIME_SERVER_HINT_TIMES_OFFSET,
-    TIME_CLIENT_EXTRACT,
-    TIME_VERIFY_FULL_ROW,
-    TIME_SERVER_ONLINE_TOTAL,
-    TIME_WHOLE_SIMULATION,
-    TIME_COUNT
-};
 
 struct ZipPIRParameters {
     std::uint64_t record_count = 0;
@@ -214,18 +173,4 @@ private:
 std::array<unsigned char, 32> sha256_bytes(
     const std::vector<unsigned char>& data);
 
-std::vector<unsigned char> arrange_records_as_near_square_rows(
-    const std::vector<unsigned char>& records,
-    const ZipPIRParameters& params);
-
-const char* communication_label(std::size_t index) noexcept;
-const char* timing_label(std::size_t index) noexcept;
-
 } // namespace zippir
-
-bool simulate_ZipPIR(std::uint64_t N,
-                     std::size_t len,
-                     std::vector<double>& comm,
-                     std::vector<double>& timm);
-
-int ZipPIRmain();

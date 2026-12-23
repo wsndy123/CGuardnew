@@ -1,3 +1,4 @@
+#include "benchmark_options.h"
 #include "paillier_my.h"
 
 #include <algorithm>
@@ -89,11 +90,7 @@ std::uint64_t read_u64(std::istream& in) {
 }
 
 std::filesystem::path data_root() {
-#ifdef _WIN32
-    return "C:\\Users\\DELL\\Desktop\\code\\newdata\\CGuard_POLY";
-#else
-    return "/tmp/CGuard_POLY";
-#endif
+    return std::filesystem::path(".cguard-cache") / "CGuard_POLY";
 }
 
 std::filesystem::path case_directory(std::uint64_t N, std::size_t t) {
@@ -559,11 +556,11 @@ struct FieldOps {
 };
 
 template <std::size_t T>
-std::vector<Result> run_case(std::uint64_t N) {
+std::vector<Result> run_case(std::uint64_t N, bool quick) {
     using Ops = FieldOps<T>;
     using Field = typename Ops::Field;
     const Layout layout = load_production_layout(N, T);
-    // All four formal database sizes exactly fill their last polynomial row.
+    // The benchmark scenarios start with a full last polynomial row.
     // Therefore an append starts in one new row and opens another only when
     // the current appended row reaches layout.degree roots.
     if (N % layout.degree != 0ULL) {
@@ -585,7 +582,8 @@ std::vector<Result> run_case(std::uint64_t N) {
         Ops::multiplication_matrix_checksum(warm_polynomial[0]);
     (void)warm_checksum;
 
-    const std::size_t update_counts[] = {1U, 32U, 256U, 512U, 1024U};
+    const auto update_counts = quick ? std::vector<std::size_t>{1U, 32U}
+                                     : std::vector<std::size_t>{1U, 32U, 256U, 512U, 1024U};
     std::vector<Result> results;
     for (const auto update_count : update_counts) {
         Result result;
@@ -726,11 +724,14 @@ void write_csv(const std::vector<Result>& results, const std::filesystem::path& 
 
 } // namespace
 
-int main() {
+int main(int argc, char* argv[]) {
+    const bool quick = cguard::quick_requested(argc, argv);
+    if (argc != 1 && !quick) {
+        std::cerr << "Usage: " << argv[0] << " [--quick]\n";
+        return 2;
+    }
     try {
-        const std::uint64_t sizes[] = {
-            1ULL << 16U, 1ULL << 18U, 1ULL << 20U, 1ULL << 22U
-        };
+        const auto sizes = cguard::benchmark_sizes(quick);
         std::vector<Result> all_results;
         std::cout << std::fixed << std::setprecision(3);
         std::cout << "CGuard_POLY formal database update benchmark\n"
@@ -739,7 +740,7 @@ int main() {
             for (const auto t : {8U, 16U}) {
                 std::cout << "\n[setup] N=" << N << ", t=" << t
                           << " - loading degree/rows from the production matrix cache...\n";
-                std::vector<Result> results = t == 8U ? run_case<8U>(N) : run_case<16U>(N);
+                std::vector<Result> results = t == 8U ? run_case<8U>(N, quick) : run_case<16U>(N, quick);
                 for (const auto& r : results) {
                     std::cout << "N=" << r.N << " t=" << r.t
                               << " updates=" << r.updates

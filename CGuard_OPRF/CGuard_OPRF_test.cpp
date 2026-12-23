@@ -1,4 +1,5 @@
 #include "CGuard_OPRF.h"
+#include "benchmark_options.h"
 
 #include <cstdint>
 #include <exception>
@@ -6,13 +7,10 @@
 #include <iostream>
 #include <vector>
 
-int CGuard_OPRFmain() {
-    const std::uint64_t sizes[] = {
-        1ULL << 16,
-        1ULL << 18,
-        1ULL << 20,
-        1ULL << 22
-    };
+namespace {
+
+int run_benchmark(bool quick) {
+    const auto sizes = cguard::benchmark_sizes(quick);
     const std::size_t hash_counts[] = {8U, 16U};
     bool all_correct = true;
 
@@ -80,8 +78,21 @@ int CGuard_OPRFmain() {
     return all_correct ? 0 : 1;
 }
 
+} // namespace
+
+int CGuard_OPRFmain() {
+    return run_benchmark(false);
+}
+
 #ifdef CGUARD_OPRF_STANDALONE_MAIN
-int main() {
-    return CGuard_OPRFmain();
+int main(int argc, char* argv[]) {
+    if (argc == 1) {
+        return run_benchmark(false);
+    }
+    if (cguard::quick_requested(argc, argv)) {
+        return run_benchmark(true);
+    }
+    std::cerr << "Usage: " << argv[0] << " [--quick]\n";
+    return 2;
 }
 #endif

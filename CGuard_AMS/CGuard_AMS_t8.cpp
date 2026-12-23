@@ -374,12 +374,7 @@ std::array<unsigned char, 32> sha256_vector(const std::vector<T>& values) {
 }
 
 std::filesystem::path root_directory() {
-#ifdef _WIN32
-    return std::filesystem::path(
-        "C:\\Users\\DELL\\Desktop\\code\\newdata\\CGuard_AMS");
-#else
-    return std::filesystem::path("/tmp/CGuard_AMS_refactored/T_8");
-#endif
+    return std::filesystem::path(".cguard-cache") / "CGuard_AMS";
 }
 
 CasePaths make_case_paths(std::uint64_t N) {
